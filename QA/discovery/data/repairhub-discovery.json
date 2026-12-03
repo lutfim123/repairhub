@@ -1,0 +1,55 @@
+{
+  "project": "RepairHub",
+  "scope": "Mobile Frontend (repairhub-mobile) paired with Laravel 13 API contract (repairhub-api)",
+  "environment": {
+    "framework": "Flutter (Dart ^3.13.4, Material 3)",
+    "baseline_viewport": "390x844",
+    "test_device": "itel S688LN (Android 15, API 35)"
+  },
+  "roles": ["public", "user", "admin"],
+  "statuses": [
+    "pending",
+    "accepted",
+    "in_progress",
+    "waiting_payment",
+    "completed",
+    "rejected",
+    "cancelled"
+  ],
+  "modules": [
+    {
+      "id": "MOD-01",
+      "name": "Authentication & Profile",
+      "screens": ["AuthScreen", "ProfileScreen"]
+    },
+    {
+      "id": "MOD-02",
+      "name": "Home & Notifications",
+      "screens": ["CustomerHomeScreen", "NotificationsScreen"]
+    },
+    {
+      "id": "MOD-03",
+      "name": "Service Catalog & Booking",
+      "screens": ["CustomerServicesScreen", "SubmitServiceScreen"]
+    },
+    {
+      "id": "MOD-04",
+      "name": "Ticket Tracking & Detail",
+      "screens": ["CustomerTicketsScreen", "ServiceDetailScreen"]
+    },
+    {
+      "id": "MOD-05",
+      "name": "Admin Queue & Progression",
+      "screens": ["AdminQueueScreen", "AdminAllServicesScreen", "AdminTicketDetailScreen"]
+    },
+    {
+      "id": "MOD-06",
+      "name": "Master Services & Categories",
+      "screens": ["AdminServicesScreen", "AdminServiceFormScreen", "CategoryFormSheetContent"]
+    }
+  ],
+  "automated_checks": {
+    "flutter_analyze": "PASS (0 issues)",
+    "flutter_test": "PASS (7/7 widget & flow tests)"
+  }
+}

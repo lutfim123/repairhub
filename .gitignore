@@ -12,3 +12,12 @@ desktop.ini
 
 # Temporary & Logs
 *.log
+
+# Local Reports, Templates & Design Mockups
+*.docx
+*.pdf
+~$*
+Prompt Animasi Flutter RepairHub (anti AI-slop).md
+stitch_repairhub_service_booking_app/
+stitch_duplicate_of_repairhub_service_booking_app/
+repairhub-mobile/docs/motion_spec.md

@@ -1,0 +1,15 @@
+flowchart LR
+    AUTH["Masuk / Daftar (AuthScreen)"] -->|role: user| C_HOME["Beranda Pelanggan"]
+    AUTH -->|role: admin| A_QUEUE["Admin: Antrean"]
+
+    C_HOME --> C_KAT["Katalog Layanan"]
+    C_HOME --> NOTIF["Notifikasi"]
+    C_KAT -->|Lanjut ajukan| C_SUBMIT["Ajukan Servis"]
+    C_SUBMIT -->|Status: Menunggu| C_DETAIL["Detail Servis (5-Step Rail)"]
+    C_HOME --> C_TICKETS["Servis Saya (7 Status)"]
+    C_TICKETS --> C_DETAIL
+
+    A_QUEUE -->|Tolak / Terima| A_DETAIL["Admin: Detail Tiket"]
+    A_QUEUE --> A_ALL["Semua Servis (7 Status)"]
+    A_ALL --> A_DETAIL
+    A_QUEUE --> A_MASTER["Kelola Layanan & Kategori"]

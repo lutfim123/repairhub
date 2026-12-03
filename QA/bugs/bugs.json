@@ -1,0 +1,25 @@
+{
+  "project": "RepairHub Mobile",
+  "findings": [
+    {
+      "id": "BUG-FE-01",
+      "title": "Duplicate Hero tags across IndexedStack bottom navigation tabs",
+      "module": "MOD-04 / MOD-05",
+      "severity": "High",
+      "priority": "P1",
+      "description": "Home/Tickets (Customer) and Queue/AllServices (Admin) lived simultaneously inside IndexedStack with identical Hero tags (`ticket_code_*`, `ticket_status_*`), causing HeroController assertion failures on navigation.",
+      "resolution": "Added unique screen-scoped `heroTagPrefix` (`home_`, `tickets_`, `queue_`, `all_services_`, `detail_`) passed through to ServiceDetailScreen and AdminTicketDetailScreen.",
+      "status": "Verified Fixed"
+    },
+    {
+      "id": "BUG-FE-02",
+      "title": "RenderFlex horizontal overflow in dense card rows and bottom sheet tiles at 390x844",
+      "module": "MOD-02 / MOD-03 / MOD-04 / MOD-06",
+      "severity": "Medium",
+      "priority": "P1",
+      "description": "Narrow horizontal Row widgets overflowed when rendering long Rupiah totals, dates, or icon labels at 390x844 (and under Ahem font testing metrics).",
+      "resolution": "Replaced cramped Rows with Text.rich, Wrap, Flexible, and two-row stepper card layout while preserving >= 48px interactive touch targets.",
+      "status": "Verified Fixed"
+    }
+  ]
+}
