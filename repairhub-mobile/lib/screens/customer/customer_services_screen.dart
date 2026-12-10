@@ -14,6 +14,7 @@ import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_filter_chip.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/category_icon_tile.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../models/service_item_model.dart';
 import '../../state/repairhub_store.dart';
 import 'submit_service_screen.dart';
@@ -392,23 +393,45 @@ class _CustomerServicesScreenState extends State<CustomerServicesScreen> {
               ),
               const SizedBox(height: AppSpacing.base),
 
+              OfflineConnectionBanner(
+                store: widget.store,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screen,
+                  0,
+                  AppSpacing.screen,
+                  AppSpacing.base,
+                ),
+              ),
+
               // Filtered service rows (cross-fade 120ms, no stagger)
               Expanded(
-                child: SwapSwitcher(
-                  alignment: Alignment.topCenter,
-                  child: items.isEmpty
-                      ? Padding(
-                          key: const ValueKey<String>('empty'),
-                          padding: AppSpacing.screenPadding,
-                          child: Text(
-                            'Tidak ada layanan yang cocok dengan pencarian atau filter.',
-                            style: AppTypography.body(color: AppColors.mutedInk),
-                          ),
-                        )
-                      : ListView.separated(
-                          key: ValueKey<String>(
-                            'list_${_selectedCategoryId}_${_sortMode.name}_${_searchController.text}_${_minPrice}_$_maxPrice',
-                          ),
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  backgroundColor: AppColors.surface,
+                  onRefresh: () async {
+                    await widget.store.refreshAll();
+                  },
+                  child: SwapSwitcher(
+                    alignment: Alignment.topCenter,
+                    child: items.isEmpty
+                        ? ListView(
+                            key: const ValueKey<String>('empty'),
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: AppSpacing.screenPadding,
+                            children: [
+                              Text(
+                                'Tidak ada layanan yang cocok dengan pencarian atau filter.',
+                                style: AppTypography.body(
+                                  color: AppColors.mutedInk,
+                                ),
+                              ),
+                            ],
+                          )
+                        : ListView.separated(
+                            key: ValueKey<String>(
+                              'list_${_selectedCategoryId}_${_sortMode.name}_${_searchController.text}_${_minPrice}_$_maxPrice',
+                            ),
+                            physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(
                             AppSpacing.screen,
                             0,
@@ -546,6 +569,7 @@ class _CustomerServicesScreenState extends State<CustomerServicesScreen> {
                             );
                           },
                         ),
+                  ),
                 ),
               ),
 

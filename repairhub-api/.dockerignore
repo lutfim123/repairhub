@@ -1,0 +1,10 @@
+vendor/
+node_modules/
+.git/
+.env
+tests/
+postman/
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*.php

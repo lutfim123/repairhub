@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/network/api_config.dart';
 import '../core/theme/app_colors.dart';
 import 'category_model.dart';
 
@@ -11,6 +12,16 @@ enum RepairStatus {
   completed,
   rejected,
   cancelled;
+
+  static RepairStatus fromApi(String? raw) => switch (raw?.toLowerCase()) {
+        'accepted' => RepairStatus.accepted,
+        'in_progress' => RepairStatus.inProgress,
+        'waiting_payment' => RepairStatus.waitingPayment,
+        'completed' => RepairStatus.completed,
+        'rejected' => RepairStatus.rejected,
+        'cancelled' => RepairStatus.cancelled,
+        _ => RepairStatus.pending,
+      };
 
   String get apiValue => switch (this) {
         RepairStatus.pending => 'pending',
@@ -106,6 +117,32 @@ class TransactionDetailItem {
     this.estimatedDuration,
   });
 
+  factory TransactionDetailItem.fromJson(Map<String, dynamic> json) {
+    final itemMap = json['item'] is Map<String, dynamic>
+        ? json['item'] as Map<String, dynamic>
+        : null;
+    final catMap = itemMap?['category'] is Map<String, dynamic>
+        ? itemMap!['category'] as Map<String, dynamic>
+        : null;
+    final itemName =
+        (itemMap?['name'] ?? json['item_name'] ?? 'Layanan Servis').toString();
+    final catName = (catMap?['name'] ?? '').toString();
+
+    return TransactionDetailItem(
+      id: ApiConfig.parseInt(json['id']),
+      itemId: ApiConfig.parseInt(json['item_id']),
+      itemName: itemName,
+      categoryName: catName.isNotEmpty ? catName : 'Elektronik',
+      iconKey: CategoryIconKey.inferFromName(
+        catName.isNotEmpty ? catName : itemName,
+      ),
+      quantity: ApiConfig.parseInt(json['quantity'], 1),
+      unitPrice: ApiConfig.parseDouble(json['unit_price']),
+      notes: json['notes']?.toString(),
+      estimatedDuration: itemMap?['estimated_duration']?.toString(),
+    );
+  }
+
   final int id;
   final int itemId;
   final String itemName;
@@ -141,6 +178,71 @@ class RepairTransaction {
     this.rejectionReason,
     this.completedAt,
   });
+
+  factory RepairTransaction.fromJson(
+    Map<String, dynamic> json, {
+    String? baseUrl,
+    String? fallbackCustomerName,
+    String? fallbackCustomerPhone,
+    String? fallbackCustomerAddress,
+  }) {
+    final userMap = json['user'] is Map<String, dynamic>
+        ? json['user'] as Map<String, dynamic>
+        : null;
+    final rawDetails = json['details'];
+    final details = rawDetails is List
+        ? rawDetails
+            .whereType<Map<String, dynamic>>()
+            .map(TransactionDetailItem.fromJson)
+            .toList(growable: false)
+        : const <TransactionDetailItem>[];
+
+    final brand = (json['device_brand'] ?? '').toString();
+    final model = (json['device_model'] ?? '').toString();
+    final iconKey = details.isNotEmpty
+        ? details.first.iconKey
+        : CategoryIconKey.inferFromName('$brand $model');
+    final preset = switch (iconKey) {
+      CategoryIconKey.laptop => 'laptop_thermal',
+      CategoryIconKey.tv => 'tv_psu',
+      CategoryIconKey.ac => 'ac_unit',
+      _ => 'phone_cracked',
+    };
+
+    final submittedStr =
+        (json['submitted_at'] ?? json['created_at'] ?? '').toString();
+    final completedStr = json['completed_at']?.toString();
+
+    return RepairTransaction(
+      id: ApiConfig.parseInt(json['id']),
+      transactionCode: (json['transaction_code'] ?? 'RH-0000').toString(),
+      customerId: ApiConfig.parseInt(json['user_id'] ?? userMap?['id']),
+      customerName:
+          (userMap?['name'] ?? fallbackCustomerName ?? 'Pelanggan').toString(),
+      customerPhone: userMap?['phone']?.toString() ?? fallbackCustomerPhone,
+      customerAddress:
+          userMap?['address']?.toString() ?? fallbackCustomerAddress,
+      deviceBrand: brand,
+      deviceModel: model,
+      problemDescription: (json['problem_description'] ?? '').toString(),
+      devicePhotoPreset: preset,
+      devicePhotoUrl: ApiConfig.resolveMediaUrl(
+        json['device_photo_url']?.toString(),
+        baseUrl,
+      ),
+      status: RepairStatus.fromApi(json['status']?.toString()),
+      estimatedTotal: ApiConfig.parseDouble(json['estimated_total']),
+      finalCost: ApiConfig.parseNullableDouble(json['final_cost']),
+      technicianNotes: json['technician_notes']?.toString(),
+      rejectionReason: json['rejection_reason']?.toString(),
+      submittedAt:
+          (DateTime.tryParse(submittedStr) ?? DateTime.now()).toLocal(),
+      completedAt: completedStr != null
+          ? DateTime.tryParse(completedStr)?.toLocal()
+          : null,
+      details: details,
+    );
+  }
 
   final int id;
   final String transactionCode;

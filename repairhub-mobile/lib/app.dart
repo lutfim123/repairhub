@@ -4,6 +4,7 @@ import 'core/theme/app_theme.dart';
 import 'screens/admin/admin_shell.dart';
 import 'screens/auth/auth_screen.dart';
 import 'screens/customer/customer_shell.dart';
+import 'screens/splash/splash_screen.dart';
 import 'state/repairhub_store.dart';
 
 class RepairHubApp extends StatefulWidget {
@@ -26,7 +27,7 @@ class _RepairHubAppState extends State<RepairHubApp> {
   void initState() {
     super.initState();
     _ownsStore = widget.store == null;
-    _store = widget.store ?? RepairHubStore();
+    _store = widget.store ?? RepairHubStore.live();
   }
 
   @override
@@ -46,6 +47,9 @@ class _RepairHubAppState extends State<RepairHubApp> {
       home: AnimatedBuilder(
         animation: _store,
         builder: (BuildContext context, _) {
+          if (_store.isInitializing) {
+            return const AppSplashScreen();
+          }
           if (!_store.isAuthenticated) {
             return AuthScreen(store: _store);
           }

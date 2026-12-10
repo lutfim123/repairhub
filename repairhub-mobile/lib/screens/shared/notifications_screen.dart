@@ -9,6 +9,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_filter_chip.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../models/notification_model.dart';
 import '../../models/user_model.dart';
 import '../../state/repairhub_store.dart';
@@ -150,17 +151,39 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ),
                 const SizedBox(height: AppSpacing.base),
 
+                OfflineConnectionBanner(
+                  store: widget.store,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen,
+                    0,
+                    AppSpacing.screen,
+                    AppSpacing.base,
+                  ),
+                ),
+
                 // List or Empty State
                 Expanded(
-                  child: SwapSwitcher(
-                    alignment: Alignment.topCenter,
-                    child: items.isEmpty
-                        ? _EmptyNotifications(
-                            key: const ValueKey<String>('empty'),
-                            unreadFilterActive: _unreadOnly,
-                          )
-                        : ListView(
-                            key: ValueKey<String>('list_$_unreadOnly'),
+                  child: RefreshIndicator(
+                    color: AppColors.primary,
+                    backgroundColor: AppColors.surface,
+                    onRefresh: () async {
+                      await widget.store.refreshAll();
+                    },
+                    child: SwapSwitcher(
+                      alignment: Alignment.topCenter,
+                      child: items.isEmpty
+                          ? ListView(
+                              key: const ValueKey<String>('empty'),
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              children: [
+                                _EmptyNotifications(
+                                  unreadFilterActive: _unreadOnly,
+                                ),
+                              ],
+                            )
+                          : ListView(
+                              key: ValueKey<String>('list_$_unreadOnly'),
+                              physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(
                               AppSpacing.screen,
                               0,
@@ -217,6 +240,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               ],
                             ],
                           ),
+                    ),
                   ),
                 ),
               ],
@@ -337,7 +361,6 @@ class _NotificationRow extends StatelessWidget {
 /// Completely static empty state (`notifications_none` icon does not animate).
 class _EmptyNotifications extends StatelessWidget {
   const _EmptyNotifications({
-    super.key,
     required this.unreadFilterActive,
   });
 

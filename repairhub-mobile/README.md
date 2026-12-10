@@ -1,23 +1,19 @@
 # RepairHub Mobile (`repairhub-mobile`)
 
-Flutter mobile frontend for the **RepairHub** electronic repair booking and monitoring platform, supporting both **Customer** and **Admin / Technician** workflows in a single application.
+Flutter mobile frontend for the **RepairHub** electronic repair booking and monitoring platform, connected to the **Laravel 13 Sanctum REST API** (`repairhub-api`) and supporting both **Customer** and **Admin / Technician** workflows.
 
 ## Key Modules
-- `lib/core/theme/` — *Tidy Counter* Material 3 theme tokens (`#F6F4EE` paper, `#0A5C4A` teal-green, `#CBF36A` lime accent, Google Fonts typography).
-- `lib/core/motion/` — Centralized motion specification (`AppMotion`) and 6 reusable primitives (`Tekan`, `Stempel`, `Selip`, `Laci`, `Tukar`, `Sambung`) with reduced-motion and haptic feedback support.
-- `lib/screens/auth/` & `lib/screens/shared/` — Unified login/registration, notifications center, and profile/password management.
-- `lib/screens/customer/` — Active ticket carousel, service catalog with multi-select & filter sheet, booking submission form, 7-status tracking list, and detail view with photo lightbox.
-- `lib/screens/admin/` — Operational queue management, ticket progress & final cost updates, all-services 7-status/date filter, and service/category management.
-- `lib/state/repairhub_store.dart` — Reactive `ChangeNotifier` store modeled after the `repairhub-api` contract.
+- `lib/core/network/` — `RepairHubApiClient` (`http` JSON & multipart client), `ApiConfig` (compile-time `--dart-define=API_BASE_URL=...` + runtime URL persistence & media origin rewriting), and `ApiException` (typed `401`/`422`/offline handling).
+- `lib/core/theme/` & `lib/core/motion/` — *Tidy Counter* Material 3 theme tokens and 6 centralized motion primitives (`AppMotion`) with reduced-motion compliance.
+- `lib/core/widgets/offline_banner.dart` & `api_server_sheet.dart` — Inline offline warning banner (`Tidak ada koneksi`) with retry action and in-app server endpoint configuration sheet.
+- `lib/screens/customer/` & `lib/screens/admin/` — Full Customer booking/tracking/photo-upload flows and Admin queue/status-progression/catalog-CRUD flows.
+- `lib/state/repairhub_store.dart` — Reactive `ChangeNotifier` store backed by `RepairHubApiClient` and `shared_preferences`.
 
-## Verification & Running
+## Verification & Build
 ```bash
 flutter pub get
 flutter analyze
 flutter test
-flutter run
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+flutter build apk --release --dart-define=API_BASE_URL=https://<your-koyeb-service>.koyeb.app/api
 ```
-
-To explore each role on the **Masuk / Daftar** screen:
-- **Customer role:** sign in with `rina.kartika@email.id` (or any valid email without `admin`).
-- **Admin / Technician role:** sign in with `admin@repairhub.id` (or any valid email containing `admin`).

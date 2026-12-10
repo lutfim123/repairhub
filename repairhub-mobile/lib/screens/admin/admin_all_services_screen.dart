@@ -12,6 +12,7 @@ import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_filter_chip.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/customer_avatar.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/ticket_stub_card.dart';
 import '../../models/transaction_model.dart';
 import '../../state/repairhub_store.dart';
@@ -238,27 +239,45 @@ class _AdminAllServicesScreenState extends State<AdminAllServicesScreen> {
               ),
               const SizedBox(height: AppSpacing.base),
 
+              OfflineConnectionBanner(
+                store: widget.store,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screen,
+                  0,
+                  AppSpacing.screen,
+                  AppSpacing.base,
+                ),
+              ),
+
               // List of all matching tickets (cross-fade 120ms)
               Expanded(
-                child: SwapSwitcher(
-                  alignment: Alignment.topCenter,
-                  child: list.isEmpty
-                      ? ListView(
-                          key: const ValueKey<String>('empty'),
-                          padding: AppSpacing.screenPadding,
-                          children: [
-                            Text(
-                              'Tidak ada transaksi servis yang cocok.',
-                              style: AppTypography.body(
-                                color: AppColors.mutedInk,
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  backgroundColor: AppColors.surface,
+                  onRefresh: () async {
+                    await widget.store.refreshAll();
+                  },
+                  child: SwapSwitcher(
+                    alignment: Alignment.topCenter,
+                    child: list.isEmpty
+                        ? ListView(
+                            key: const ValueKey<String>('empty'),
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: AppSpacing.screenPadding,
+                            children: [
+                              Text(
+                                'Tidak ada transaksi servis yang cocok.',
+                                style: AppTypography.body(
+                                  color: AppColors.mutedInk,
+                                ),
                               ),
+                            ],
+                          )
+                        : ListView.separated(
+                            key: ValueKey<String>(
+                              'all_${_selectedStatus?.name}_${_searchController.text}_${_dateFrom}_$_dateTo',
                             ),
-                          ],
-                        )
-                      : ListView.separated(
-                          key: ValueKey<String>(
-                            'all_${_selectedStatus?.name}_${_searchController.text}_${_dateFrom}_$_dateTo',
-                          ),
+                            physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(
                             AppSpacing.screen,
                             0,
@@ -387,6 +406,7 @@ class _AdminAllServicesScreenState extends State<AdminAllServicesScreen> {
                             );
                           },
                         ),
+                  ),
                 ),
               ),
             ],

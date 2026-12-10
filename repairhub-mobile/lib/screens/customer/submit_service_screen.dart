@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/motion/app_haptics.dart';
 import '../../core/motion/app_motion.dart';
@@ -10,6 +13,7 @@ import '../../core/motion/swap_switcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/photo_picker_helper.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_filter_chip.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -48,6 +52,8 @@ class _SubmitServiceScreenState extends State<SubmitServiceScreen> {
   late List<SelectedBookingItem> _displayedItems;
 
   String? _selectedPhotoPreset = 'phone_cracked';
+  Uint8List? _selectedPhotoBytes;
+  String? _selectedPhotoName;
   String? _brandError;
   String? _modelError;
   String? _servicesError;
@@ -240,11 +246,32 @@ class _SubmitServiceScreenState extends State<SubmitServiceScreen> {
     searchCtrl.dispose();
   }
 
-  void _pickPhoto(String preset) {
-    setState(() {
-      _selectedPhotoPreset = preset;
-      _photoError = null;
-    });
+  Future<void> _pickPhotoFromDevice(ImageSource source) async {
+    if (!widget.store.useApi) {
+      setState(() {
+        _selectedPhotoPreset = 'phone_cracked';
+        _photoError = null;
+      });
+      return;
+    }
+    try {
+      final picked = await PhotoPickerHelper.pickFromSource(source);
+      if (picked == null || !mounted) return;
+      setState(() {
+        _selectedPhotoPreset = 'phone_cracked';
+        _selectedPhotoBytes = picked.bytes;
+        _selectedPhotoName = picked.filename;
+        _photoError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak dapat mengakses kamera atau galeri perangkat.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   void _scrollToErrorKey(GlobalKey key) {
@@ -259,7 +286,7 @@ class _SubmitServiceScreenState extends State<SubmitServiceScreen> {
     }
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
     if (_submitting) return;
 
     final brand = _brandController.text.trim();
@@ -307,12 +334,26 @@ class _SubmitServiceScreenState extends State<SubmitServiceScreen> {
 
     setState(() => _submitting = true);
 
-    final created = widget.store.submitServiceRequest(
+    final (created, err) = await widget.store.submitServiceRequest(
       deviceBrand: brand,
       deviceModel: model,
       problemDescription: complaint,
       photoPreset: _selectedPhotoPreset!,
+      photoBytes: _selectedPhotoBytes,
+      photoFilename: _selectedPhotoName,
     );
+
+    if (!mounted) return;
+    if (err != null || created == null) {
+      setState(() => _submitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err ?? 'Gagal mengirim pengajuan servis.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
@@ -747,7 +788,9 @@ class _SubmitServiceScreenState extends State<SubmitServiceScreen> {
                                 Expanded(
                                   child: AppPressable(
                                     minHeight: 112,
-                                    onTap: () => _pickPhoto('phone_cracked'),
+                                    onTap: () => _pickPhotoFromDevice(
+                                      ImageSource.gallery,
+                                    ),
                                     backgroundColor: AppColors.surface,
                                     pressedBackgroundColor: AppColors.paper,
                                     border: Border.all(
@@ -757,26 +800,45 @@ class _SubmitServiceScreenState extends State<SubmitServiceScreen> {
                                     ),
                                     borderRadius: AppRadius.cardAll,
                                     padding:
-                                        const EdgeInsets.all(AppSpacing.base),
+                                        const EdgeInsets.all(AppSpacing.sm),
                                     child: Column(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        const Row(
+                                        Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Icon(
-                                              Icons.photo_camera_rounded,
-                                              color: AppColors.primary,
+                                            AppPressable(
+                                              minWidth: 48,
+                                              minHeight: 48,
+                                              borderRadius: AppRadius.mdAll,
+                                              onTap: () => _pickPhotoFromDevice(
+                                                ImageSource.camera,
+                                              ),
+                                              child: const Center(
+                                                child: Icon(
+                                                  Icons.photo_camera_rounded,
+                                                  color: AppColors.primary,
+                                                ),
+                                              ),
                                             ),
-                                            SizedBox(width: AppSpacing.md),
-                                            Icon(
-                                              Icons.photo_library_rounded,
-                                              color: AppColors.primary,
+                                            const SizedBox(width: AppSpacing.xs),
+                                            AppPressable(
+                                              minWidth: 48,
+                                              minHeight: 48,
+                                              borderRadius: AppRadius.mdAll,
+                                              onTap: () => _pickPhotoFromDevice(
+                                                ImageSource.gallery,
+                                              ),
+                                              child: const Center(
+                                                child: Icon(
+                                                  Icons.photo_library_rounded,
+                                                  color: AppColors.primary,
+                                                ),
+                                              ),
                                             ),
                                           ],
                                         ),
-                                        const SizedBox(height: AppSpacing.sm),
                                         Text(
                                           'Tambah foto',
                                           style: AppTypography.bodyMedium(),
@@ -791,7 +853,7 @@ class _SubmitServiceScreenState extends State<SubmitServiceScreen> {
                                     child: _selectedPhotoPreset != null
                                         ? Stack(
                                             key: ValueKey<String>(
-                                              _selectedPhotoPreset!,
+                                              '${_selectedPhotoPreset!}_${_selectedPhotoName ?? 'preset'}',
                                             ),
                                             children: [
                                               SizedBox(
@@ -800,6 +862,8 @@ class _SubmitServiceScreenState extends State<SubmitServiceScreen> {
                                                 child: DevicePhotoBox(
                                                   presetId:
                                                       _selectedPhotoPreset!,
+                                                  imageBytes:
+                                                      _selectedPhotoBytes,
                                                   size: null,
                                                 ),
                                               ),
@@ -815,9 +879,13 @@ class _SubmitServiceScreenState extends State<SubmitServiceScreen> {
                                                     minHeight: 48,
                                                     borderRadius:
                                                         AppRadius.fullAll,
-                                                    onTap: () => setState(() =>
-                                                        _selectedPhotoPreset =
-                                                            null),
+                                                    onTap: () => setState(() {
+                                                      _selectedPhotoPreset =
+                                                          null;
+                                                      _selectedPhotoBytes =
+                                                          null;
+                                                      _selectedPhotoName = null;
+                                                    }),
                                                     child: Center(
                                                       child: Container(
                                                         width: 30,

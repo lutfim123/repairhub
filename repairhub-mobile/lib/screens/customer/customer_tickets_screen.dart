@@ -11,6 +11,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_filter_chip.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/ticket_stub_card.dart';
 import '../../models/transaction_model.dart';
 import '../../state/repairhub_store.dart';
@@ -77,7 +78,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
   }
 
   Future<void> _handleRefresh() async {
-    setState(() {});
+    await widget.store.refreshAll();
   }
 
   void _openDetail(RepairTransaction tx) {
@@ -194,6 +195,16 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
               ),
               const SizedBox(height: AppSpacing.base),
 
+              OfflineConnectionBanner(
+                store: widget.store,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screen,
+                  0,
+                  AppSpacing.screen,
+                  AppSpacing.base,
+                ),
+              ),
+
               // Ticket list with RefreshIndicator + cross-fade on filter change
               Expanded(
                 child: RefreshIndicator(
@@ -205,6 +216,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                     child: all.isEmpty
                         ? ListView(
                             key: const ValueKey<String>('empty'),
+                            physics: const AlwaysScrollableScrollPhysics(),
                             padding: AppSpacing.screenPadding,
                             children: [
                               Text(
@@ -219,6 +231,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                             key: ValueKey<String>(
                               'tickets_${_groupFilter.name}_${_specificStatus?.name}_${_searchController.text}',
                             ),
+                            physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(
                               AppSpacing.screen,
                               0,

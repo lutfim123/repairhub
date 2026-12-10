@@ -5,6 +5,7 @@ import '../../core/motion/slip_visibility.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/api_server_sheet.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_segmented_bar.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -50,6 +51,7 @@ class _AuthScreenState extends State<AuthScreen> {
   String? _emailError;
   String? _passwordError;
   String? _confirmError;
+  String? _submitError;
 
   @override
   void dispose() {
@@ -74,9 +76,10 @@ class _AuthScreenState extends State<AuthScreen> {
     _emailError = null;
     _passwordError = null;
     _confirmError = null;
+    _submitError = null;
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
     if (_submitting) return;
     final bool isRegister = _modeIndex == 1;
     final String name = _nameController.text.trim();
@@ -115,6 +118,7 @@ class _AuthScreenState extends State<AuthScreen> {
         _emailError = emailErr;
         _passwordError = passErr;
         _confirmError = confirmErr;
+        _submitError = null;
       });
       if (nameErr != null) {
         _nameFocus.requestFocus();
@@ -133,15 +137,29 @@ class _AuthScreenState extends State<AuthScreen> {
       _submitting = true;
     });
 
+    final String? err;
     if (isRegister) {
-      widget.store.register(
+      err = await widget.store.register(
         name: name,
         email: email,
+        password: password,
+        passwordConfirmation: confirm,
         phone: _phoneController.text,
         address: _addressController.text,
       );
     } else {
-      widget.store.login(email: email);
+      err = await widget.store.login(
+        email: email,
+        password: password,
+      );
+    }
+
+    if (!mounted) return;
+    if (err != null) {
+      setState(() {
+        _submitting = false;
+        _submitError = err;
+      });
     }
   }
 
@@ -175,7 +193,18 @@ class _AuthScreenState extends State<AuthScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const RepairHubWordmark(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const RepairHubWordmark(),
+                            AppSquareIconButton(
+                              icon: Icons.dns_rounded,
+                              semanticLabel: 'Atur Server API',
+                              onTap: () =>
+                                  showApiServerSheet(context, widget.store),
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: AppSpacing.lg),
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
@@ -345,6 +374,42 @@ class _AuthScreenState extends State<AuthScreen> {
                                     setState(() => _confirmError = null);
                                   }
                                 },
+                              ),
+                            ),
+                          ),
+                          SlipVisibility(
+                            visible: _submitError != null,
+                            maintainState: false,
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.only(top: AppSpacing.md),
+                              child: Container(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                decoration: BoxDecoration(
+                                  color: AppColors.statusDitolakBg,
+                                  borderRadius: AppRadius.buttonAll,
+                                  border: Border.all(
+                                    color: AppColors.statusDitolakText,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.error_outline_rounded,
+                                      size: 20,
+                                      color: AppColors.statusDitolakText,
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(
+                                      child: Text(
+                                        _submitError ?? '',
+                                        style: AppTypography.caption(
+                                          color: AppColors.statusDitolakText,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

@@ -11,6 +11,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_filter_chip.dart';
 import '../../core/widgets/category_icon_tile.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/repairhub_wordmark.dart';
 import '../../core/widgets/ticket_stub_card.dart';
 import '../../models/transaction_model.dart';
@@ -86,39 +87,47 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screen,
-                    AppSpacing.lg,
-                    AppSpacing.screen,
-                    AppSpacing.base,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Header: "Halo, Rina" + Bell icon with unread orange dot
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Wrap(
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text('Halo, ', style: AppTypography.display()),
-                                LimeHighlightSpan(text: user.firstName),
-                              ],
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  backgroundColor: AppColors.surface,
+                  onRefresh: () async {
+                    await widget.store.refreshAll();
+                  },
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.screen,
+                      AppSpacing.lg,
+                      AppSpacing.screen,
+                      AppSpacing.base,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Header: "Halo, Rina" + Bell icon with unread orange dot
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text('Halo, ', style: AppTypography.display()),
+                                  LimeHighlightSpan(text: user.firstName),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: AppSpacing.base),
-                          AppSquareIconButton(
-                            icon: Icons.notifications_rounded,
-                            semanticLabel: 'Notifikasi baru',
-                            showUnreadDot: unreadCount > 0,
-                            onTap: _openNotifications,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
+                            const SizedBox(width: AppSpacing.base),
+                            AppSquareIconButton(
+                              icon: Icons.notifications_rounded,
+                              semanticLabel: 'Notifikasi baru',
+                              showUnreadDot: unreadCount > 0,
+                              onTap: _openNotifications,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        OfflineConnectionBanner(store: widget.store),
 
                       // Subtle single-line summary pill
                       Align(
@@ -335,6 +344,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                         );
                       }),
                     ],
+                  ),
                   ),
                 ),
               ),

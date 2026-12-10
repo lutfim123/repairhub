@@ -1,16 +1,20 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
-/// Renders an uploaded device damage photo or service thumbnail cleanly offline
-/// (using realistic device sample frames) and via `Image.network` when a real URL is supplied.
+/// Renders an uploaded device damage photo or service thumbnail cleanly via
+/// `Image.memory` (picked camera/gallery file), `Image.network` (API storage URL),
+/// or realistic device sample frames offline.
 class DevicePhotoBox extends StatelessWidget {
   const DevicePhotoBox({
     super.key,
     required this.presetId,
     this.imageUrl,
+    this.imageBytes,
     this.size = 80,
     this.showZoomBadge = false,
     this.fit = BoxFit.cover,
@@ -18,27 +22,39 @@ class DevicePhotoBox extends StatelessWidget {
 
   final String presetId;
   final String? imageUrl;
+  final Uint8List? imageBytes;
   final double? size;
   final bool showZoomBadge;
   final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
-    final Widget visual = (imageUrl != null && imageUrl!.isNotEmpty)
-        ? Image.network(
-            imageUrl!,
-            fit: fit,
-            loadingBuilder: (context, child, progress) {
-              if (progress == null) return child;
-              return Container(color: AppColors.hairline);
-            },
-            errorBuilder: (context, error, stack) => _SamplePhotoSurface(
-              presetId: presetId,
-            ),
-          )
-        : _SamplePhotoSurface(presetId: presetId);
+    final Widget visual;
+    if (imageBytes != null && imageBytes!.isNotEmpty) {
+      visual = Image.memory(
+        imageBytes!,
+        fit: fit,
+        errorBuilder: (context, error, stack) => _SamplePhotoSurface(
+          presetId: presetId,
+        ),
+      );
+    } else if (imageUrl != null && imageUrl!.isNotEmpty) {
+      visual = Image.network(
+        imageUrl!,
+        fit: fit,
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+          return Container(color: AppColors.hairline);
+        },
+        errorBuilder: (context, error, stack) => _SamplePhotoSurface(
+          presetId: presetId,
+        ),
+      );
+    } else {
+      visual = _SamplePhotoSurface(presetId: presetId);
+    }
 
-    final Widget framed = Container(
+    return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -73,8 +89,6 @@ class DevicePhotoBox extends StatelessWidget {
         ],
       ),
     );
-
-    return framed;
   }
 }
 

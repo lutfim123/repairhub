@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/motion/app_sheet.dart';
 import '../../core/motion/pressable.dart';
@@ -6,9 +7,12 @@ import '../../core/motion/swap_switcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/photo_picker_helper.dart';
+import '../../core/widgets/api_server_sheet.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/customer_avatar.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../state/repairhub_store.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -28,7 +32,10 @@ class ProfileScreen extends StatelessWidget {
 
     String? nameErr;
     String? emailErr;
+    String? apiErr;
+    bool saving = false;
     bool hasNewAvatarPreview = false;
+    PickedPhotoData? pickedAvatar;
 
     await showAppSheet<void>(
       context: context,
@@ -42,9 +49,28 @@ class ProfileScreen extends StatelessWidget {
                 AppPressable(
                   minHeight: 48,
                   borderRadius: AppRadius.buttonAll,
-                  onTap: () => setSheetState(
-                    () => hasNewAvatarPreview = !hasNewAvatarPreview,
-                  ),
+                  onTap: () async {
+                    if (!store.useApi) {
+                      setSheetState(
+                        () => hasNewAvatarPreview = !hasNewAvatarPreview,
+                      );
+                      return;
+                    }
+                    try {
+                      final picked = await PhotoPickerHelper.pickFromSource(
+                        ImageSource.gallery,
+                      );
+                      if (picked == null || !ctx.mounted) return;
+                      setSheetState(() {
+                        pickedAvatar = picked;
+                        hasNewAvatarPreview = true;
+                      });
+                    } catch (_) {
+                      setSheetState(
+                        () => apiErr = 'Tidak dapat membuka galeri perangkat.',
+                      );
+                    }
+                  },
                   child: Row(
                     children: [
                       SwapSwitcher(
@@ -115,10 +141,20 @@ class ProfileScreen extends StatelessWidget {
                   maxLines: 2,
                   textInputAction: TextInputAction.done,
                 ),
+                if (apiErr != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    apiErr!,
+                    style: AppTypography.caption(
+                      color: AppColors.statusDitolakText,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.base),
                 AppPrimaryButton(
                   label: 'Simpan perubahan',
-                  onPressed: () {
+                  loading: saving,
+                  onPressed: () async {
                     final n = nameCtrl.text.trim();
                     final e = emailCtrl.text.trim();
                     if (n.isEmpty || e.isEmpty || !e.contains('@')) {
@@ -130,12 +166,26 @@ class ProfileScreen extends StatelessWidget {
                       });
                       return;
                     }
-                    store.updateProfile(
+                    setSheetState(() {
+                      saving = true;
+                      apiErr = null;
+                    });
+                    final err = await store.updateProfile(
                       name: n,
                       email: e,
                       phone: phoneCtrl.text,
                       address: addressCtrl.text,
+                      avatarBytes: pickedAvatar?.bytes,
+                      avatarFilename: pickedAvatar?.filename,
                     );
+                    if (!ctx.mounted) return;
+                    if (err != null) {
+                      setSheetState(() {
+                        saving = false;
+                        apiErr = err;
+                      });
+                      return;
+                    }
                     Navigator.of(sheetContext).pop();
                   },
                 ),
@@ -160,6 +210,8 @@ class ProfileScreen extends StatelessWidget {
     String? currentErr;
     String? newErr;
     String? confirmErr;
+    String? apiErr;
+    bool saving = false;
 
     final bool? updated = await showAppSheet<bool>(
       context: context,
@@ -200,10 +252,20 @@ class ProfileScreen extends StatelessWidget {
                   errorText: confirmErr,
                   textInputAction: TextInputAction.done,
                 ),
+                if (apiErr != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    apiErr!,
+                    style: AppTypography.caption(
+                      color: AppColors.statusDitolakText,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.base),
                 AppPrimaryButton(
                   label: 'Simpan kata sandi',
-                  onPressed: () {
+                  loading: saving,
+                  onPressed: () async {
                     final cur = currentCtrl.text;
                     final nw = newCtrl.text;
                     final cf = confirmCtrl.text;
@@ -215,8 +277,26 @@ class ProfileScreen extends StatelessWidget {
                         newErr = nw.length < 8
                             ? 'Kata sandi baru minimal 8 karakter.'
                             : null;
-                        confirmErr =
-                            cf != nw ? 'Konfirmasi kata sandi tidak cocok.' : null;
+                        confirmErr = cf != nw
+                            ? 'Konfirmasi kata sandi tidak cocok.'
+                            : null;
+                      });
+                      return;
+                    }
+                    setSheetState(() {
+                      saving = true;
+                      apiErr = null;
+                    });
+                    final err = await store.changePassword(
+                      currentPassword: cur,
+                      newPassword: nw,
+                      confirmPassword: cf,
+                    );
+                    if (!ctx.mounted) return;
+                    if (err != null) {
+                      setSheetState(() {
+                        saving = false;
+                        apiErr = err;
                       });
                       return;
                     }
@@ -272,7 +352,9 @@ class ProfileScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text('Profil', style: AppTypography.display()),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
+                OfflineConnectionBanner(store: store),
+                const SizedBox(height: AppSpacing.sm),
 
                 // Avatar + Name + Role Pill + Email
                 Row(
@@ -385,6 +467,13 @@ class ProfileScreen extends StatelessWidget {
                         label: 'ALAMAT',
                         value: addressText,
                         onTap: () => _openEditProfileSheet(context),
+                      ),
+                      const Divider(height: 1),
+                      _ProfileInfoRow(
+                        label: 'SERVER REST API',
+                        value: store.apiBaseUrl,
+                        mono: true,
+                        onTap: () => showApiServerSheet(context, store),
                       ),
                     ],
                   ),

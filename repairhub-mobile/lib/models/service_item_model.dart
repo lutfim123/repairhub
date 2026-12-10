@@ -1,3 +1,4 @@
+import '../core/network/api_config.dart';
 import 'category_model.dart';
 
 class RepairServiceItem {
@@ -13,6 +14,34 @@ class RepairServiceItem {
     this.isActive = true,
     this.iconKey = CategoryIconKey.other,
   });
+
+  factory RepairServiceItem.fromJson(
+    Map<String, dynamic> json, {
+    String? baseUrl,
+  }) {
+    final name = (json['name'] ?? '').toString();
+    final catMap = json['category'] is Map<String, dynamic>
+        ? json['category'] as Map<String, dynamic>
+        : null;
+    final catName = (catMap?['name'] ?? '').toString();
+
+    return RepairServiceItem(
+      id: ApiConfig.parseInt(json['id']),
+      categoryId: ApiConfig.parseInt(json['category_id']),
+      name: name,
+      description: json['description']?.toString(),
+      estimatedPrice: ApiConfig.parseDouble(json['estimated_price']),
+      estimatedDuration: json['estimated_duration']?.toString(),
+      imageUrl: ApiConfig.resolveMediaUrl(
+        json['image_url']?.toString(),
+        baseUrl,
+      ),
+      isActive: ApiConfig.parseBool(json['is_active'], true),
+      iconKey: CategoryIconKey.inferFromName(
+        catName.isNotEmpty ? catName : name,
+      ),
+    );
+  }
 
   final int id;
   final int categoryId;

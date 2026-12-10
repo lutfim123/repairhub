@@ -1,10 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/motion/pressable.dart';
 import '../../core/motion/swap_switcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/photo_picker_helper.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/category_icon_tile.dart';
@@ -30,6 +34,10 @@ class _CategoryFormSheetContentState extends State<CategoryFormSheetContent> {
   late final TextEditingController _nameController;
   late final TextEditingController _descController;
   bool _hasIconPreview = false;
+  Uint8List? _pickedIconBytes;
+  String? _pickedIconName;
+  bool _saving = false;
+  String? _apiError;
   late CategoryIconKey _selectedIconKey;
   String? _nameError;
 
@@ -55,32 +63,72 @@ class _CategoryFormSheetContentState extends State<CategoryFormSheetContent> {
     super.dispose();
   }
 
-  void _handleSave() {
+  Future<void> _pickCategoryIcon() async {
+    if (!widget.store.useApi) {
+      setState(() => _hasIconPreview = true);
+      return;
+    }
+    try {
+      final picked = await PhotoPickerHelper.pickFromSource(
+        ImageSource.gallery,
+      );
+      if (picked == null || !mounted) return;
+      setState(() {
+        _hasIconPreview = true;
+        _pickedIconBytes = picked.bytes;
+        _pickedIconName = picked.filename;
+        _apiError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _apiError = 'Tidak dapat membuka galeri perangkat.');
+    }
+  }
+
+  Future<void> _handleSave() async {
+    if (_saving) return;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       setState(() => _nameError = 'Nama kategori wajib diisi.');
       return;
     }
 
-    widget.store.saveCategory(
+    setState(() {
+      _saving = true;
+      _apiError = null;
+    });
+    final err = await widget.store.saveCategory(
       existingId: widget.existingCategory?.id,
       name: name,
       description: _descController.text,
       iconKey: _selectedIconKey,
+      iconBytes: _pickedIconBytes,
+      iconFilename: _pickedIconName,
     );
+    if (!mounted) return;
+    if (err != null) {
+      setState(() {
+        _saving = false;
+        _apiError = err;
+      });
+      return;
+    }
     Navigator.of(context).pop();
   }
 
-  void _handleDelete() {
-    if (!_isEdit) return;
-    final err = widget.store.deleteCategory(widget.existingCategory!.id);
+  Future<void> _handleDelete() async {
+    if (!_isEdit || _saving) return;
+    setState(() {
+      _saving = true;
+      _apiError = null;
+    });
+    final err = await widget.store.deleteCategory(widget.existingCategory!.id);
+    if (!mounted) return;
     if (err != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(err),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      setState(() {
+        _saving = false;
+        _apiError = err;
+      });
       return;
     }
     Navigator.of(context).pop();
@@ -128,7 +176,7 @@ class _CategoryFormSheetContentState extends State<CategoryFormSheetContent> {
               ? AppPressable(
                   key: const ValueKey<String>('upload_icon'),
                   minHeight: 80,
-                  onTap: () => setState(() => _hasIconPreview = true),
+                  onTap: _pickCategoryIcon,
                   backgroundColor: AppColors.paper,
                   pressedBackgroundColor: AppColors.surface,
                   border: Border.all(color: AppColors.hairline),
@@ -190,16 +238,28 @@ class _CategoryFormSheetContentState extends State<CategoryFormSheetContent> {
                       ],
                     ),
                     const SizedBox(width: AppSpacing.md),
-                    Text(
-                      'ikon-kategori.svg',
-                      style: AppTypography.monoSm(),
+                    Flexible(
+                      child: Text(
+                        _pickedIconName ?? 'ikon-kategori.png',
+                        style: AppTypography.monoSm(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
         ),
+        if (_apiError != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            _apiError!,
+            style: AppTypography.caption(color: AppColors.statusDitolakText),
+          ),
+        ],
         const SizedBox(height: AppSpacing.base),
         AppPrimaryButton(
           label: 'Simpan kategori',
+          loading: _saving,
           onPressed: _handleSave,
         ),
         if (_isEdit) ...[
@@ -210,7 +270,7 @@ class _CategoryFormSheetContentState extends State<CategoryFormSheetContent> {
             borderColor: AppColors.statusDitolakText,
             pressedBackgroundColor: AppColors.statusDitolakBg,
             minHeight: 48,
-            onPressed: _handleDelete,
+            onPressed: _saving ? null : _handleDelete,
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(

@@ -42,6 +42,7 @@ class _AdminTicketDetailScreenState extends State<AdminTicketDetailScreen> {
   late final TextEditingController _notesController;
   late final TextEditingController _finalCostController;
   String? _costError;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -125,24 +126,39 @@ class _AdminTicketDetailScreenState extends State<AdminTicketDetailScreen> {
 
     reasonCtrl.dispose();
     if (confirmedReason != null && mounted) {
-      widget.store.rejectTransaction(
+      setState(() => _saving = true);
+      final err = await widget.store.rejectTransaction(
         tx.id,
         rejectionReason: confirmedReason,
         technicianNotes: _notesController.text,
       );
+      if (!mounted) return;
+      setState(() => _saving = false);
+      if (err != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(err),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
-  void _handlePrimaryAction(RepairTransaction tx) {
+  Future<void> _handlePrimaryAction(RepairTransaction tx) async {
+    if (_saving) return;
+    String? err;
     switch (tx.status) {
       case RepairStatus.pending:
         AppHaptics.lightImpact();
-        widget.store.acceptTransaction(
+        setState(() => _saving = true);
+        err = await widget.store.acceptTransaction(
           tx.id,
           technicianNotes: _notesController.text,
         );
       case RepairStatus.accepted:
-        widget.store.updateTransactionStatus(
+        setState(() => _saving = true);
+        err = await widget.store.updateTransactionStatus(
           tx.id,
           targetStatus: RepairStatus.inProgress,
           technicianNotes: _notesController.text,
@@ -150,7 +166,8 @@ class _AdminTicketDetailScreenState extends State<AdminTicketDetailScreen> {
       case RepairStatus.inProgress:
         final cost = _validateCost();
         if (cost == null) return;
-        widget.store.updateTransactionStatus(
+        setState(() => _saving = true);
+        err = await widget.store.updateTransactionStatus(
           tx.id,
           targetStatus: RepairStatus.waitingPayment,
           technicianNotes: _notesController.text,
@@ -160,7 +177,8 @@ class _AdminTicketDetailScreenState extends State<AdminTicketDetailScreen> {
         final cost = _validateCost();
         if (cost == null) return;
         AppHaptics.lightImpact();
-        widget.store.updateTransactionStatus(
+        setState(() => _saving = true);
+        err = await widget.store.updateTransactionStatus(
           tx.id,
           targetStatus: RepairStatus.completed,
           technicianNotes: _notesController.text,
@@ -169,20 +187,42 @@ class _AdminTicketDetailScreenState extends State<AdminTicketDetailScreen> {
       case RepairStatus.completed:
       case RepairStatus.rejected:
       case RepairStatus.cancelled:
-        break;
+        return;
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
-  void _handleCompleteDirectly(RepairTransaction tx) {
+  Future<void> _handleCompleteDirectly(RepairTransaction tx) async {
+    if (_saving) return;
     final cost = _validateCost();
     if (cost == null) return;
     AppHaptics.lightImpact();
-    widget.store.updateTransactionStatus(
+    setState(() => _saving = true);
+    final err = await widget.store.updateTransactionStatus(
       tx.id,
       targetStatus: RepairStatus.completed,
       technicianNotes: _notesController.text,
       finalCost: cost,
     );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   String _nextStepHint(RepairStatus status) => switch (status) {
@@ -731,7 +771,9 @@ class _AdminTicketDetailScreenState extends State<AdminTicketDetailScreen> {
                                 Expanded(
                                   child: AppOutlinedButton(
                                     label: 'Tolak',
-                                    onPressed: () => _openRejectSheet(tx),
+                                    onPressed: _saving
+                                        ? null
+                                        : () => _openRejectSheet(tx),
                                   ),
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
@@ -739,6 +781,7 @@ class _AdminTicketDetailScreenState extends State<AdminTicketDetailScreen> {
                               Expanded(
                                 child: AppPrimaryButton(
                                   label: _primaryCtaLabel(tx.status),
+                                  loading: _saving,
                                   onPressed: () => _handlePrimaryAction(tx),
                                 ),
                               ),
@@ -751,7 +794,9 @@ class _AdminTicketDetailScreenState extends State<AdminTicketDetailScreen> {
                               foregroundColor: AppColors.primary,
                               pressedBackgroundColor: AppColors.tintTeal,
                               minHeight: 48,
-                              onPressed: () => _handleCompleteDirectly(tx),
+                              onPressed: _saving
+                                  ? null
+                                  : () => _handleCompleteDirectly(tx),
                             ),
                           ],
                         ],

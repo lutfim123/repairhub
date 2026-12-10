@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/motion/app_haptics.dart';
 import '../../core/motion/pressable.dart';
@@ -6,6 +9,7 @@ import '../../core/motion/swap_switcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/photo_picker_helper.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/device_photo_box.dart';
@@ -35,6 +39,10 @@ class _AdminServiceFormScreenState extends State<AdminServiceFormScreen> {
   late int _selectedCategoryId;
   late bool _isActive;
   String? _imagePreset;
+  String? _existingImageUrl;
+  Uint8List? _pickedImageBytes;
+  String? _pickedImageName;
+  bool _saving = false;
 
   String? _nameError;
   String? _priceError;
@@ -57,6 +65,7 @@ class _AdminServiceFormScreenState extends State<AdminServiceFormScreen> {
         item?.categoryId ?? (cats.isNotEmpty ? cats.first.id : 1);
     _isActive = item?.isActive ?? true;
     _imagePreset = item?.localImagePreset;
+    _existingImageUrl = item?.imageUrl;
   }
 
   @override
@@ -68,7 +77,34 @@ class _AdminServiceFormScreenState extends State<AdminServiceFormScreen> {
     super.dispose();
   }
 
-  void _handleSave() {
+  Future<void> _pickServiceImage() async {
+    if (!widget.store.useApi) {
+      setState(() => _imagePreset = 'phone_cracked');
+      return;
+    }
+    try {
+      final picked = await PhotoPickerHelper.pickFromSource(
+        ImageSource.gallery,
+      );
+      if (picked == null || !mounted) return;
+      setState(() {
+        _imagePreset = 'phone_cracked';
+        _pickedImageBytes = picked.bytes;
+        _pickedImageName = picked.filename;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak dapat membuka galeri perangkat.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleSave() async {
+    if (_saving) return;
     final name = _nameController.text.trim();
     final price = double.tryParse(
       _priceController.text.replaceAll('.', '').trim(),
@@ -84,7 +120,8 @@ class _AdminServiceFormScreenState extends State<AdminServiceFormScreen> {
       return;
     }
 
-    widget.store.saveServiceItem(
+    setState(() => _saving = true);
+    final err = await widget.store.saveServiceItem(
       existingId: widget.existingItem?.id,
       categoryId: _selectedCategoryId,
       name: name,
@@ -92,14 +129,30 @@ class _AdminServiceFormScreenState extends State<AdminServiceFormScreen> {
       estimatedPrice: price,
       estimatedDuration: _durationController.text,
       localImagePreset: _imagePreset,
+      imageBytes: _pickedImageBytes,
+      imageFilename: _pickedImageName,
       isActive: _isActive,
     );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     Navigator.of(context).pop();
   }
 
-  void _handleDelete() {
-    if (!_isEdit) return;
-    final err = widget.store.deleteServiceItem(widget.existingItem!.id);
+  Future<void> _handleDelete() async {
+    if (!_isEdit || _saving) return;
+    setState(() => _saving = true);
+    final err = await widget.store.deleteServiceItem(widget.existingItem!.id);
+    if (!mounted) return;
+    setState(() => _saving = false);
     if (err != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -251,12 +304,13 @@ class _AdminServiceFormScreenState extends State<AdminServiceFormScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     SwapSwitcher(
                       alignment: Alignment.centerLeft,
-                      child: _imagePreset == null
+                      child: (_imagePreset == null &&
+                              _pickedImageBytes == null &&
+                              _existingImageUrl == null)
                           ? AppPressable(
                               key: const ValueKey<String>('upload_tile'),
                               minHeight: 96,
-                              onTap: () =>
-                                  setState(() => _imagePreset = 'phone_cracked'),
+                              onTap: _pickServiceImage,
                               backgroundColor: AppColors.surface,
                               pressedBackgroundColor: AppColors.paper,
                               border: Border.all(color: AppColors.hairline),
@@ -280,10 +334,14 @@ class _AdminServiceFormScreenState extends State<AdminServiceFormScreen> {
                               ),
                             )
                           : Stack(
-                              key: ValueKey<String>('preview_$_imagePreset'),
+                              key: ValueKey<String>(
+                                'preview_${_pickedImageName ?? _existingImageUrl ?? _imagePreset}',
+                              ),
                               children: [
                                 DevicePhotoBox(
-                                  presetId: _imagePreset!,
+                                  presetId: _imagePreset ?? 'phone_cracked',
+                                  imageBytes: _pickedImageBytes,
+                                  imageUrl: _existingImageUrl,
                                   size: 96,
                                 ),
                                 Positioned(
@@ -293,8 +351,12 @@ class _AdminServiceFormScreenState extends State<AdminServiceFormScreen> {
                                     minWidth: 48,
                                     minHeight: 48,
                                     borderRadius: AppRadius.fullAll,
-                                    onTap: () =>
-                                        setState(() => _imagePreset = null),
+                                    onTap: () => setState(() {
+                                      _imagePreset = null;
+                                      _pickedImageBytes = null;
+                                      _pickedImageName = null;
+                                      _existingImageUrl = null;
+                                    }),
                                     child: Center(
                                       child: Container(
                                         width: 28,
@@ -365,6 +427,7 @@ class _AdminServiceFormScreenState extends State<AdminServiceFormScreen> {
                 children: [
                   AppPrimaryButton(
                     label: 'Simpan',
+                    loading: _saving,
                     onPressed: _handleSave,
                   ),
                   if (_isEdit) ...[
@@ -375,7 +438,7 @@ class _AdminServiceFormScreenState extends State<AdminServiceFormScreen> {
                       borderColor: AppColors.statusDitolakText,
                       pressedBackgroundColor: AppColors.statusDitolakBg,
                       minHeight: 48,
-                      onPressed: _handleDelete,
+                      onPressed: _saving ? null : _handleDelete,
                     ),
                   ],
                 ],

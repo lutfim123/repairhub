@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/motion/app_dialog.dart';
 import '../../core/motion/photo_lightbox.dart';
@@ -11,6 +12,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/photo_picker_helper.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/category_icon_tile.dart';
 import '../../core/widgets/device_photo_box.dart';
@@ -34,6 +36,7 @@ class ServiceDetailScreen extends StatelessWidget {
     BuildContext context,
     RepairTransaction tx,
   ) async {
+    String? cancelErr;
     await showAppConfirmDialog(
       context: context,
       title: 'Batalkan pengajuan?',
@@ -41,12 +44,20 @@ class ServiceDetailScreen extends StatelessWidget {
           'Pengajuan servis ${tx.transactionCode} akan dibatalkan dan masuk ke riwayat.',
       confirmLabel: 'Ya, batalkan',
       onConfirm: () async {
-        store.cancelTransactionByCustomer(tx.id);
+        cancelErr = await store.cancelTransactionByCustomer(tx.id);
       },
     );
+    if (cancelErr != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(cancelErr!),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
-  void _replacePhoto(BuildContext context, RepairTransaction tx) {
+  Future<void> _replacePhoto(BuildContext context, RepairTransaction tx) async {
     final presets = <String>[
       'phone_cracked',
       'battery_swollen',
@@ -55,10 +66,34 @@ class ServiceDetailScreen extends StatelessWidget {
     ];
     final currentIdx = presets.indexOf(tx.devicePhotoPreset);
     final nextPreset = presets[(currentIdx + 1) % presets.length];
-    store.replaceTransactionPhoto(tx.id, nextPreset);
+
+    PickedPhotoData? picked;
+    if (store.useApi) {
+      try {
+        picked = await PhotoPickerHelper.pickFromSource(ImageSource.gallery);
+        if (picked == null) return;
+      } catch (_) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tidak dapat membuka galeri perangkat.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+    }
+
+    final err = await store.replaceTransactionPhoto(
+      tx.id,
+      nextPreset,
+      photoBytes: picked?.bytes,
+      photoFilename: picked?.filename,
+    );
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Foto perangkat berhasil diperbarui.'),
+      SnackBar(
+        content: Text(err ?? 'Foto perangkat berhasil diperbarui.'),
         behavior: SnackBarBehavior.floating,
       ),
     );

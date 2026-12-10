@@ -14,6 +14,7 @@ import '../../core/widgets/app_filter_chip.dart';
 import '../../core/widgets/app_segmented_bar.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/category_icon_tile.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../models/category_model.dart';
 import '../../models/service_item_model.dart';
 import '../../state/repairhub_store.dart';
@@ -70,9 +71,9 @@ class _AdminServicesScreenState extends State<AdminServicesScreen> {
     );
   }
 
-  void _attemptDeleteCategory(ServiceCategory category) {
-    final error = widget.store.deleteCategory(category.id);
-    if (error != null) {
+  Future<void> _attemptDeleteCategory(ServiceCategory category) async {
+    final error = await widget.store.deleteCategory(category.id);
+    if (error != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error),
@@ -135,12 +136,33 @@ class _AdminServicesScreenState extends State<AdminServicesScreen> {
               ),
               const SizedBox(height: AppSpacing.base),
 
+              OfflineConnectionBanner(
+                store: widget.store,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screen,
+                  0,
+                  AppSpacing.screen,
+                  AppSpacing.base,
+                ),
+              ),
+
               Expanded(
-                child: SwapSwitcher(
-                  alignment: Alignment.topCenter,
-                  child: _segmentIndex == 0
-                      ? _buildServicesPanel(context, categories, filteredItems)
-                      : _buildCategoriesPanel(context, categories),
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  backgroundColor: AppColors.surface,
+                  onRefresh: () async {
+                    await widget.store.refreshAll();
+                  },
+                  child: SwapSwitcher(
+                    alignment: Alignment.topCenter,
+                    child: _segmentIndex == 0
+                        ? _buildServicesPanel(
+                            context,
+                            categories,
+                            filteredItems,
+                          )
+                        : _buildCategoriesPanel(context, categories),
+                  ),
                 ),
               ),
 
@@ -186,6 +208,7 @@ class _AdminServicesScreenState extends State<AdminServicesScreen> {
 
     return ListView(
       key: const ValueKey<String>('panel_layanan'),
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.screenPadding,
       children: [
         AppSearchField(
@@ -414,9 +437,19 @@ class _AdminServicesScreenState extends State<AdminServicesScreen> {
                                 ),
                                 Switch(
                                   value: item.isActive,
-                                  onChanged: (_) {
+                                  onChanged: (_) async {
                                     AppHaptics.selectionClick();
-                                    widget.store.toggleServiceActive(item.id);
+                                    final err = await widget.store
+                                        .toggleServiceActive(item.id);
+                                    if (err != null && context.mounted) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(err),
+                                          behavior: SnackBarBehavior.floating,
+                                        ),
+                                      );
+                                    }
                                   },
                                 ),
                               ],
@@ -438,6 +471,7 @@ class _AdminServicesScreenState extends State<AdminServicesScreen> {
   ) {
     return ListView(
       key: const ValueKey<String>('panel_kategori'),
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.screenPadding,
       children: [
         Container(

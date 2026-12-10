@@ -15,6 +15,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/customer_avatar.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/ticket_stub_card.dart';
 import '../../models/transaction_model.dart';
 import '../../state/repairhub_store.dart';
@@ -110,12 +111,20 @@ class _AdminQueueScreenState extends State<AdminQueueScreen> {
 
     if (confirmedReason != null && mounted) {
       setState(() => _collapsingIds.add(tx.id));
-      widget.store.rejectTransaction(
+      final err = await widget.store.rejectTransaction(
         tx.id,
         rejectionReason: confirmedReason,
       );
       if (mounted) {
         setState(() => _collapsingIds.remove(tx.id));
+        if (err != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(err),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
       }
     }
   }
@@ -196,6 +205,7 @@ class _AdminQueueScreenState extends State<AdminQueueScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    OfflineConnectionBanner(store: widget.store),
                     // Static Compact Summary Card (2-column inline metrics, NO count-up)
                     RepairHubCard(
                       child: Row(
@@ -347,30 +357,49 @@ class _AdminQueueScreenState extends State<AdminQueueScreen> {
 
               // Queue cards
               Expanded(
-                child: SwapSwitcher(
-                  alignment: Alignment.topCenter,
-                  child: list.isEmpty
-                      ? ListView(
-                          key: ValueKey<String>(
-                              'empty_${_selectedStatus.name}'),
-                          padding: AppSpacing.screenPadding,
-                          children: [
-                            Text(
-                              'Belum ada tiket pada tahap ${_selectedStatus.label}.',
-                              style: AppTypography.body(
-                                color: AppColors.mutedInk,
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  backgroundColor: AppColors.surface,
+                  onRefresh: () async {
+                    await widget.store.refreshAll();
+                  },
+                  child: SwapSwitcher(
+                    alignment: Alignment.topCenter,
+                    child: list.isEmpty
+                        ? ListView(
+                            key: ValueKey<String>(
+                                'empty_${_selectedStatus.name}'),
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: AppSpacing.screenPadding,
+                            children: [
+                              Text(
+                                'Belum ada tiket pada tahap ${_selectedStatus.label}.',
+                                style: AppTypography.body(
+                                  color: AppColors.mutedInk,
+                                ),
                               ),
-                            ),
-                          ],
-                        )
-                      : _AnimatedQueueList(
-                          key: ValueKey<String>('tab_${_selectedStatus.name}'),
-                          items: list,
-                          status: _selectedStatus,
-                          onOpenDetail: _openDetail,
-                          onAccept: (tx) => widget.store.acceptTransaction(tx.id),
-                          onRejectTap: _handleRejectFromCard,
-                        ),
+                            ],
+                          )
+                        : _AnimatedQueueList(
+                            key: ValueKey<String>('tab_${_selectedStatus.name}'),
+                            items: list,
+                            status: _selectedStatus,
+                            onOpenDetail: _openDetail,
+                            onAccept: (tx) async {
+                              final err =
+                                  await widget.store.acceptTransaction(tx.id);
+                              if (err != null && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(err),
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              }
+                            },
+                            onRejectTap: _handleRejectFromCard,
+                          ),
+                  ),
                 ),
               ),
             ],
@@ -413,6 +442,7 @@ class _AnimatedQueueListState extends State<_AnimatedQueueList>
         .toList(growable: false);
 
     return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
         0,
