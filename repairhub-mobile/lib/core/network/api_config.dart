@@ -7,7 +7,7 @@ abstract final class ApiConfig {
   /// or changed dynamically from the in-app "Atur Server API" sheet.
   static const String defaultBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000/api',
+    defaultValue: 'https://repairhub-production-b4be83d5.up.railway.app/api',
   );
 
   static const String prefsBaseUrlKey = 'repairhub_api_base_url';
