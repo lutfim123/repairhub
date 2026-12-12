@@ -1,0 +1,948 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\Programmer\\mobile programmer\\Tugas pertemuan 13\\QA\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/01-repairhub-api.spec.js"
+    ],
+    "configFile": "D:\\Programmer\\mobile programmer\\Tugas pertemuan 13\\QA\\playwright.config.js",
+    "rootDir": "D:/Programmer/mobile programmer/Tugas pertemuan 13/QA/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "D:\\Programmer\\mobile programmer\\Tugas pertemuan 13\\QA\\lib\\global-setup.js",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/Programmer/mobile programmer/Tugas pertemuan 13/QA/results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop-chromium",
+        "name": "desktop-chromium",
+        "testDir": "D:/Programmer/mobile programmer/Tugas pertemuan 13/QA/tests",
+        "testIgnore": [
+          "**/latihan/**"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\Programmer\\mobile programmer\\Tugas pertemuan 13\\QA\\results\\artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "desktop-chromium",
+        "testDir": "D:\\Programmer\\mobile programmer\\Tugas pertemuan 13\\QA\\tests",
+        "snapshotDir": "D:\\Programmer\\mobile programmer\\Tugas pertemuan 13\\QA\\tests",
+        "testIgnore": [
+          "**/latihan/**"
+        ],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "https://repairhub-production-b4be83d5.up.railway.app",
+          "viewport": {
+            "width": 1366,
+            "height": 768
+          },
+          "locale": "id-ID",
+          "timezoneId": "Asia/Jakarta",
+          "trace": "retain-on-failure",
+          "screenshot": "off",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": "desktop-chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "results/test-results.json"
+        }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "results/html",
+          "open": "never"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "01-repairhub-api.spec.js",
+      "file": "01-repairhub-api.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "RepairHub Live REST API QA Suite",
+          "file": "01-repairhub-api.spec.js",
+          "line": 9,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-API-01 Health check server Laravel aktif",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "ENV"
+                    },
+                    {
+                      "type": "feature",
+                      "description": "ENV-01"
+                    },
+                    {
+                      "type": "featureName",
+                      "description": "HEALTH_CHECK"
+                    },
+                    {
+                      "type": "requirement",
+                      "description": "Server Railway online"
+                    },
+                    {
+                      "type": "role",
+                      "description": "PUBLIC"
+                    },
+                    {
+                      "type": "type",
+                      "description": "Environment"
+                    },
+                    {
+                      "type": "priority",
+                      "description": "Critical"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Endpoint /up merespons HTTP 200 OK"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 552,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T14:00:12.526Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "ENV"
+                        },
+                        {
+                          "type": "feature",
+                          "description": "ENV-01"
+                        },
+                        {
+                          "type": "featureName",
+                          "description": "HEALTH_CHECK"
+                        },
+                        {
+                          "type": "requirement",
+                          "description": "Server Railway online"
+                        },
+                        {
+                          "type": "role",
+                          "description": "PUBLIC"
+                        },
+                        {
+                          "type": "type",
+                          "description": "Environment"
+                        },
+                        {
+                          "type": "priority",
+                          "description": "Critical"
+                        },
+                        {
+                          "type": "expected",
+                          "description": "Endpoint /up merespons HTTP 200 OK"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "98629fd017072080987f-f85120fb9955f86d64a1",
+              "file": "01-repairhub-api.spec.js",
+              "line": 10,
+              "column": 3
+            },
+            {
+              "title": "TC-API-02 Katalog kategori perangkat publik tersedia",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "MOD-03"
+                    },
+                    {
+                      "type": "feature",
+                      "description": "CAT-01"
+                    },
+                    {
+                      "type": "featureName",
+                      "description": "CATEGORIES_LIST"
+                    },
+                    {
+                      "type": "requirement",
+                      "description": "Target 72 Katalog Kategori"
+                    },
+                    {
+                      "type": "role",
+                      "description": "PUBLIC"
+                    },
+                    {
+                      "type": "type",
+                      "description": "Positive"
+                    },
+                    {
+                      "type": "priority",
+                      "description": "High"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "GET /api/categories mengembalikan 200 OK dan 4 kategori perangkat"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 207,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T14:00:13.108Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "MOD-03"
+                        },
+                        {
+                          "type": "feature",
+                          "description": "CAT-01"
+                        },
+                        {
+                          "type": "featureName",
+                          "description": "CATEGORIES_LIST"
+                        },
+                        {
+                          "type": "requirement",
+                          "description": "Target 72 Katalog Kategori"
+                        },
+                        {
+                          "type": "role",
+                          "description": "PUBLIC"
+                        },
+                        {
+                          "type": "type",
+                          "description": "Positive"
+                        },
+                        {
+                          "type": "priority",
+                          "description": "High"
+                        },
+                        {
+                          "type": "expected",
+                          "description": "GET /api/categories mengembalikan 200 OK dan 4 kategori perangkat"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "98629fd017072080987f-0761abd718e9a54017e4",
+              "file": "01-repairhub-api.spec.js",
+              "line": 26,
+              "column": 3
+            },
+            {
+              "title": "TC-API-03 Katalog layanan servis publik & pencarian berfungsi",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "MOD-03"
+                    },
+                    {
+                      "type": "feature",
+                      "description": "ITEM-01"
+                    },
+                    {
+                      "type": "featureName",
+                      "description": "ITEMS_CATALOG"
+                    },
+                    {
+                      "type": "requirement",
+                      "description": "Target 74 Katalog & Pencarian Layanan"
+                    },
+                    {
+                      "type": "role",
+                      "description": "PUBLIC"
+                    },
+                    {
+                      "type": "type",
+                      "description": "Positive"
+                    },
+                    {
+                      "type": "priority",
+                      "description": "High"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "GET /api/items mengembalikan 200 OK beserta daftar layanan dengan harga estimasi"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 242,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T14:00:13.322Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "MOD-03"
+                        },
+                        {
+                          "type": "feature",
+                          "description": "ITEM-01"
+                        },
+                        {
+                          "type": "featureName",
+                          "description": "ITEMS_CATALOG"
+                        },
+                        {
+                          "type": "requirement",
+                          "description": "Target 74 Katalog & Pencarian Layanan"
+                        },
+                        {
+                          "type": "role",
+                          "description": "PUBLIC"
+                        },
+                        {
+                          "type": "type",
+                          "description": "Positive"
+                        },
+                        {
+                          "type": "priority",
+                          "description": "High"
+                        },
+                        {
+                          "type": "expected",
+                          "description": "GET /api/items mengembalikan 200 OK beserta daftar layanan dengan harga estimasi"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "98629fd017072080987f-58646938574d5bb11637",
+              "file": "01-repairhub-api.spec.js",
+              "line": 48,
+              "column": 3
+            },
+            {
+              "title": "TC-API-04 Login negatif ditolak saat kata sandi salah",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "MOD-01"
+                    },
+                    {
+                      "type": "feature",
+                      "description": "AUTH-02"
+                    },
+                    {
+                      "type": "featureName",
+                      "description": "LOGIN_NEGATIVE_WRONG_PASSWORD"
+                    },
+                    {
+                      "type": "requirement",
+                      "description": "Target 70 Autentikasi"
+                    },
+                    {
+                      "type": "role",
+                      "description": "PUBLIC"
+                    },
+                    {
+                      "type": "type",
+                      "description": "Negative"
+                    },
+                    {
+                      "type": "priority",
+                      "description": "Critical"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "POST /api/login dengan password salah merespons 401/422 tanpa token"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 432,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T14:00:13.572Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "MOD-01"
+                        },
+                        {
+                          "type": "feature",
+                          "description": "AUTH-02"
+                        },
+                        {
+                          "type": "featureName",
+                          "description": "LOGIN_NEGATIVE_WRONG_PASSWORD"
+                        },
+                        {
+                          "type": "requirement",
+                          "description": "Target 70 Autentikasi"
+                        },
+                        {
+                          "type": "role",
+                          "description": "PUBLIC"
+                        },
+                        {
+                          "type": "type",
+                          "description": "Negative"
+                        },
+                        {
+                          "type": "priority",
+                          "description": "Critical"
+                        },
+                        {
+                          "type": "expected",
+                          "description": "POST /api/login dengan password salah merespons 401/422 tanpa token"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "98629fd017072080987f-84a6d213bee15b9a0511",
+              "file": "01-repairhub-api.spec.js",
+              "line": 72,
+              "column": 3
+            },
+            {
+              "title": "TC-API-05 Login negatif ditolak saat input kosong (validasi 422)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "MOD-01"
+                    },
+                    {
+                      "type": "feature",
+                      "description": "AUTH-03"
+                    },
+                    {
+                      "type": "featureName",
+                      "description": "LOGIN_NEGATIVE_EMPTY"
+                    },
+                    {
+                      "type": "requirement",
+                      "description": "Target 70 Validasi Login"
+                    },
+                    {
+                      "type": "role",
+                      "description": "PUBLIC"
+                    },
+                    {
+                      "type": "type",
+                      "description": "Negative"
+                    },
+                    {
+                      "type": "priority",
+                      "description": "High"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "POST /api/login dengan payload kosong mengembalikan HTTP 422"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 162,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T14:00:14.013Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "MOD-01"
+                        },
+                        {
+                          "type": "feature",
+                          "description": "AUTH-03"
+                        },
+                        {
+                          "type": "featureName",
+                          "description": "LOGIN_NEGATIVE_EMPTY"
+                        },
+                        {
+                          "type": "requirement",
+                          "description": "Target 70 Validasi Login"
+                        },
+                        {
+                          "type": "role",
+                          "description": "PUBLIC"
+                        },
+                        {
+                          "type": "type",
+                          "description": "Negative"
+                        },
+                        {
+                          "type": "priority",
+                          "description": "High"
+                        },
+                        {
+                          "type": "expected",
+                          "description": "POST /api/login dengan payload kosong mengembalikan HTTP 422"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "98629fd017072080987f-f8b9b25e4e0d4fa7a063",
+              "file": "01-repairhub-api.spec.js",
+              "line": 95,
+              "column": 3
+            },
+            {
+              "title": "TC-API-06 Endpoint terproteksi menolak akses tanpa Bearer token",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "MOD-01"
+                    },
+                    {
+                      "type": "feature",
+                      "description": "AUTH-04"
+                    },
+                    {
+                      "type": "featureName",
+                      "description": "AUTH_GUARD"
+                    },
+                    {
+                      "type": "requirement",
+                      "description": "Proteksi Laravel Sanctum"
+                    },
+                    {
+                      "type": "role",
+                      "description": "PUBLIC"
+                    },
+                    {
+                      "type": "type",
+                      "description": "Security"
+                    },
+                    {
+                      "type": "priority",
+                      "description": "Critical"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "GET /api/dashboard tanpa token mengembalikan HTTP 401 Unauthorized"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 157,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T14:00:14.186Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "MOD-01"
+                        },
+                        {
+                          "type": "feature",
+                          "description": "AUTH-04"
+                        },
+                        {
+                          "type": "featureName",
+                          "description": "AUTH_GUARD"
+                        },
+                        {
+                          "type": "requirement",
+                          "description": "Proteksi Laravel Sanctum"
+                        },
+                        {
+                          "type": "role",
+                          "description": "PUBLIC"
+                        },
+                        {
+                          "type": "type",
+                          "description": "Security"
+                        },
+                        {
+                          "type": "priority",
+                          "description": "Critical"
+                        },
+                        {
+                          "type": "expected",
+                          "description": "GET /api/dashboard tanpa token mengembalikan HTTP 401 Unauthorized"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "98629fd017072080987f-156edb9254b38960ff5a",
+              "file": "01-repairhub-api.spec.js",
+              "line": 114,
+              "column": 3
+            },
+            {
+              "title": "TC-API-07 Alur Pelanggan (Login, Dashboard, Transaksi, Profil, Role Guard, Logout)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "MOD-02"
+                    },
+                    {
+                      "type": "feature",
+                      "description": "CUST-FLOW"
+                    },
+                    {
+                      "type": "featureName",
+                      "description": "CUSTOMER_READ_AND_ROLE_GUARD"
+                    },
+                    {
+                      "type": "requirement",
+                      "description": "Target 70, 71, 74, 78, 79 & Pemisahan Peran"
+                    },
+                    {
+                      "type": "role",
+                      "description": "USER"
+                    },
+                    {
+                      "type": "type",
+                      "description": "Positive"
+                    },
+                    {
+                      "type": "priority",
+                      "description": "Critical"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Pelanggan dapat mengakses dashboard/transaksi/notifikasi/profil, ditolak di /admin/dashboard (403), dan logout sukses"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1438,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T14:00:14.350Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "MOD-02"
+                        },
+                        {
+                          "type": "feature",
+                          "description": "CUST-FLOW"
+                        },
+                        {
+                          "type": "featureName",
+                          "description": "CUSTOMER_READ_AND_ROLE_GUARD"
+                        },
+                        {
+                          "type": "requirement",
+                          "description": "Target 70, 71, 74, 78, 79 & Pemisahan Peran"
+                        },
+                        {
+                          "type": "role",
+                          "description": "USER"
+                        },
+                        {
+                          "type": "type",
+                          "description": "Positive"
+                        },
+                        {
+                          "type": "priority",
+                          "description": "Critical"
+                        },
+                        {
+                          "type": "expected",
+                          "description": "Pelanggan dapat mengakses dashboard/transaksi/notifikasi/profil, ditolak di /admin/dashboard (403), dan logout sukses"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "98629fd017072080987f-6010d6aaafa5e2211d77",
+              "file": "01-repairhub-api.spec.js",
+              "line": 132,
+              "column": 3
+            },
+            {
+              "title": "TC-API-08 Alur Admin/Teknisi (Login, Admin Dashboard, Daftar Antrean, Logout)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "MOD-05"
+                    },
+                    {
+                      "type": "feature",
+                      "description": "ADMIN-FLOW"
+                    },
+                    {
+                      "type": "featureName",
+                      "description": "ADMIN_READ_FLOW"
+                    },
+                    {
+                      "type": "requirement",
+                      "description": "Target 71 & 76 Panel Admin"
+                    },
+                    {
+                      "type": "role",
+                      "description": "ADMIN"
+                    },
+                    {
+                      "type": "type",
+                      "description": "Positive"
+                    },
+                    {
+                      "type": "priority",
+                      "description": "Critical"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Admin dapat login, mengakses /api/admin/dashboard dan /api/transactions (200 OK), lalu logout"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 960,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T14:00:15.794Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "MOD-05"
+                        },
+                        {
+                          "type": "feature",
+                          "description": "ADMIN-FLOW"
+                        },
+                        {
+                          "type": "featureName",
+                          "description": "ADMIN_READ_FLOW"
+                        },
+                        {
+                          "type": "requirement",
+                          "description": "Target 71 & 76 Panel Admin"
+                        },
+                        {
+                          "type": "role",
+                          "description": "ADMIN"
+                        },
+                        {
+                          "type": "type",
+                          "description": "Positive"
+                        },
+                        {
+                          "type": "priority",
+                          "description": "Critical"
+                        },
+                        {
+                          "type": "expected",
+                          "description": "Admin dapat login, mengakses /api/admin/dashboard dan /api/transactions (200 OK), lalu logout"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "98629fd017072080987f-cb9d901cf91f1dec64b1",
+              "file": "01-repairhub-api.spec.js",
+              "line": 182,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-12T14:00:11.445Z",
+    "duration": 5407.927,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

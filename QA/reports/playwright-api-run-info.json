@@ -1,0 +1,7 @@
+{
+  "started_at": "2026-12-12T14:00:11.495Z",
+  "base_url": "https://repairhub-production-b4be83d5.up.railway.app",
+  "environment": "production",
+  "browser": "Chromium (lokal)",
+  "node": "v24.15.0"
+}

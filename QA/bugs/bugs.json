@@ -1,5 +1,5 @@
 {
-  "project": "RepairHub Mobile",
+  "project": "RepairHub Mobile & REST API",
   "findings": [
     {
       "id": "BUG-FE-01",
@@ -19,6 +19,26 @@
       "priority": "P1",
       "description": "Narrow horizontal Row widgets overflowed when rendering long Rupiah totals, dates, or icon labels at 390x844 (and under Ahem font testing metrics).",
       "resolution": "Replaced cramped Rows with Text.rich, Wrap, Flexible, and two-row stepper card layout while preserving >= 48px interactive touch targets.",
+      "status": "Verified Fixed"
+    },
+    {
+      "id": "BUG-BE-01",
+      "title": "Railway backend build & database migration failure (SQLSTATE[HY000] [2002])",
+      "module": "DEPLOY / BACKEND",
+      "severity": "Critical",
+      "priority": "P0",
+      "description": "Initial Railway build failed due to missing Root Directory (`repairhub-api`), and subsequent boot failed on `php artisan migrate --force` with `SQLSTATE[HY000] [2002] No such file or directory` because `DB_HOST`/`DB_PORT`/`DB_DATABASE` references were empty.",
+      "resolution": "Set Railway Root Directory to `repairhub-api`, provisioned Railway MySQL service, bound `DB_*` reference variables to MySQL, and aligned public networking port to Apache port `8000`.",
+      "status": "Verified Fixed"
+    },
+    {
+      "id": "BUG-FE-03",
+      "title": "Flutter client initially mocked & Windows desktop folder blocked plugin symlinks",
+      "module": "MOD-01 / NETWORK / BUILD",
+      "severity": "High",
+      "priority": "P1",
+      "description": "Early Flutter build used static mock state, local `10.0.2.2` URL, and an unused `windows/` platform directory that triggered symlink errors during `flutter pub get`.",
+      "resolution": "Removed unused `windows/` target, integrated `RepairHubApiClient` (`http` package + Sanctum Bearer auth + offline banner & retry), and set `defaultBaseUrl` to `https://repairhub-production-b4be83d5.up.railway.app/api`.",
       "status": "Verified Fixed"
     }
   ]
